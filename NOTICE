@@ -1,1 +1,3 @@
-This project uses the Itihasa dataset (rahular/itihasa), which provides ~93,000 Sanskrit-English shloka pairs from M.N. Dutt's translations of the Valmiki Ramayana and Mahabharata, licensed under Apache-2.0.
+This project uses:
+1. Itihasa dataset (rahular/itihasa), ~93k Sanskrit-English shlokas from M.N. Dutt's translations of the Valmiki Ramayana and Mahabharata, licensed under Apache-2.0.
+2. Digital Corpus of Sanskrit (DCS, OliverHellwig/sanskrit), Bhishmaparvan / Bhagavadgita reference Sanskrit text used for canonical 700-verse Gita alignment, licensed under CC BY 4.0.
