@@ -1,8 +1,12 @@
 __pycache__/
 *.pyc
 .env
+.DS_Store
 data/raw/
-data/processed/*.jsonl
+data/processed/
+bench/drafts/
+bench/verified/*.jsonl
+PHASE2_LOG.md
 *.pt
 *.bin
 *.safetensors
