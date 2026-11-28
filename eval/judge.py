@@ -185,7 +185,7 @@ def call_nim_judge(
     prompt: str,
     model: str = "nvidia/nemotron-3-ultra-550b-a55b",
     api_key: str | None = None,
-    retries: int = 4,
+    retries: int = 8,
 ) -> dict:
     key = api_key or get_env_var("NVIDIA_API_KEY")
     if not key:
@@ -234,7 +234,14 @@ def call_nim_judge(
                 raise RuntimeError(
                     f"NIM judge HTTP {e.code} ({model}): {err_body or e}"
                 ) from e
-            time.sleep(2 ** (attempt + 1))
+            if e.code == 429:
+                ra = e.headers.get("Retry-After") if e.headers else None
+                backoff = float(ra) if ra and ra.isdigit() else min(45, 5 * (2 ** min(attempt, 3)))
+            elif e.code >= 500:
+                backoff = min(30, 3 * (2**attempt))
+            else:
+                backoff = 2 ** (attempt + 1)
+            time.sleep(backoff)
         except (
             urllib.error.URLError,
             TimeoutError,

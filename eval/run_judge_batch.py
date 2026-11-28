@@ -38,7 +38,7 @@ def main() -> None:
     parser.add_argument("--judge-model", required=True, help="NIM judge model ID.")
     parser.add_argument("--output", type=Path, required=True, help="Output judge JSONL path.")
     parser.add_argument("--sleep", type=float, default=0.3, help="Seconds to sleep between requests.")
-    parser.add_argument("--workers", type=int, default=1, help="Concurrent worker threads.")
+    parser.add_argument("--workers", type=int, default=4, help="Concurrent worker threads.")
     parser.add_argument("--limit", type=int, default=0, help="Optional cap on number of items to process.")
     args = parser.parse_args()
 
