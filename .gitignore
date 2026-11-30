@@ -14,5 +14,6 @@ PHASE2_LOG.md
 *.pt
 *.bin
 *.safetensors
+*.npy
 .ipynb_checkpoints/
 .venv/
