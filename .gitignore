@@ -8,6 +8,8 @@ bench/drafts/
 bench/verified/*.jsonl
 eval/runs/*.jsonl
 eval/judge/*.jsonl
+rag/runs/*.jsonl
+rag/index/
 PHASE2_LOG.md
 *.pt
 *.bin
