@@ -1,0 +1,56 @@
+{
+  "model": "google/gemma-4-E4B-it",
+  "best_val_loss": 0.30183,
+  "total_opt_steps": 450,
+  "total_time_s": 7656.51,
+  "history": [
+    {
+      "epoch": 1,
+      "opt_step": 75,
+      "train_loss": 0.27136,
+      "val_loss": 0.35762,
+      "is_best": true,
+      "elapsed_s": 1272.1
+    },
+    {
+      "epoch": 1,
+      "opt_step": 150,
+      "train_loss": 0.20135,
+      "val_loss": 0.31752,
+      "is_best": true,
+      "elapsed_s": 2557.02
+    },
+    {
+      "epoch": 1,
+      "opt_step": 225,
+      "train_loss": 0.18167,
+      "val_loss": 0.30183,
+      "is_best": true,
+      "elapsed_s": 3828.47
+    },
+    {
+      "epoch": 2,
+      "opt_step": 300,
+      "train_loss": 0.03102,
+      "val_loss": 0.31475,
+      "is_best": false,
+      "elapsed_s": 5108.96
+    },
+    {
+      "epoch": 2,
+      "opt_step": 375,
+      "train_loss": 0.12924,
+      "val_loss": 0.3133,
+      "is_best": false,
+      "elapsed_s": 6378.65
+    },
+    {
+      "epoch": 2,
+      "opt_step": 450,
+      "train_loss": 0.10192,
+      "val_loss": 0.31275,
+      "is_best": false,
+      "elapsed_s": 7656.51
+    }
+  ]
+}
