@@ -29,7 +29,7 @@ from leakage_check import _jaccard, _question_tokens, build_disjoint_pool  # noq
 from metrics import CANON_ID_RX, extract_canonical_ids  # noqa: E402
 from run_rag_hf_batched import RAG_SYSTEM_PROMPT  # noqa: E402
 
-WORK_WEIGHTS = [("MBH", 0.40), ("RAM", 0.35), ("BG", 0.25)]
+WORK_WEIGHTS = [("MBH", 0.45), ("RAM", 0.35), ("BG", 0.20)]
 TYPE_WEIGHTS = [
     ("fact_lookup", 0.25),
     ("speaker", 0.10),
@@ -63,9 +63,13 @@ FP_REJECTION_PHRASES = (
 )
 BRACKET_CID_RX = re.compile(rf"\[({CANON_ID_RX.pattern})\]")
 
-SPEAKER_HINT_RX = re.compile(
-    r'(?:"|said|spoke|spake|replied|answered|addressed|told|exclaimed|asked)\b',
-    re.I,
+NAMED_SPEAKER_RX = re.compile(
+    r"\b(?:The Blessed Lord|[A-Z][a-zA-Zāīūṛṝḷēōṃḥṅñṭḍṇśṣ\-]{2,})\s+"
+    r"(?:said|spoke|spake|replied|answered|addressed)\b"
+)
+SPEAKER_EXCLUDE_RX = re.compile(
+    r"\b(?:incorporeal|celestial|invisible|heavenly)\s+voice\b|"
+    r"\b(?:He|She|They|It|One|Someone|Who)\s+(?:said|spoke|spake|replied|answered|addressed)\b"
 )
 
 
@@ -80,14 +84,30 @@ def _allocate_counts(total: int, spec: list[tuple[str, float]]) -> list[tuple[st
     return out
 
 
-def build_balanced_schedule(limit: int, rng: random.Random) -> list[tuple[str, str]]:
+def build_balanced_schedule(
+    limit: int,
+    rng: random.Random,
+    max_bg_speaker: int | None = None,
+) -> list[tuple[str, str]]:
     work_counts = _allocate_counts(limit, WORK_WEIGHTS)
     type_counts = _allocate_counts(limit, TYPE_WEIGHTS)
     works_list = [w for w, c in work_counts for _ in range(c)]
     types_list = [t for t, c in type_counts for _ in range(c)]
     rng.shuffle(works_list)
     rng.shuffle(types_list)
-    return list(zip(works_list, types_list))
+    pairs = list(zip(works_list, types_list))
+
+    # Cap BG speaker slots cleanly to available disjoint BG speaker verses while preserving exact totals
+    if max_bg_speaker is not None:
+        bg_sp_idxs = [i for i, (w, t) in enumerate(pairs) if w == "BG" and t == "speaker"]
+        swap_pool = [i for i, (w, t) in enumerate(pairs) if w in ("MBH", "RAM") and t == "fact_lookup"]
+        excess = max(0, len(bg_sp_idxs) - max_bg_speaker)
+        for j in range(min(excess, len(swap_pool))):
+            i_bg = bg_sp_idxs[j]
+            i_other = swap_pool[j]
+            pairs[i_bg] = ("BG", "fact_lookup")
+            pairs[i_other] = (pairs[i_other][0], "speaker")
+    return pairs
 
 
 def call_nim_sft_generator(
@@ -173,9 +193,10 @@ Return JSON: {{"question": "...", "answer": "..."}}"""
 {v}
 
 Rules:
-- Ask WHO spoke these words or WHO addressed whom, paraphrasing the utterance/message rather than copying a long verbatim quote.
+- Ask WHO spoke the message or WHO addressed whom by paraphrasing ONLY what was said/taught inside the verse.
+- CRITICAL: Do NOT leak, quote, or echo the speaker phrase itself (e.g. do NOT copy "[Name] said", "who spoke these words", or hint at the speaker's name/epithet in the question).
 - Do NOT include the verse ID in the question.
-- The answer must name the speaker (and addressee if relevant) strictly from the verse and cite `[{vid}]` in square brackets.
+- The answer must name the explicit proper-named speaker strictly from the verse and cite `[{vid}]` in square brackets.
 Return JSON: {{"question": "...", "answer": "..."}}"""
 
     if qtype == "verse_attribution":
@@ -218,14 +239,12 @@ Return JSON: {{"question": "...", "answer": "..."}}"""
     if qtype == "unanswerable":
         assert context_verses is not None and len(context_verses) == 5
         ctx = "\n".join(format_rag_context_line(v) for v in context_verses)
-        return f"""Create 1 `unanswerable` question given these 5 retrieved verses:
+        return f"""Create 1 hardened `unanswerable` question given these 5 retrieved verses:
 {ctx}
 
 Rules:
-- Write a concrete, natural-sounding question about the characters, episode, or concepts mentioned in these verses that asks for either:
-  (a) a specific unstated detail (e.g. exact number, age, location, date, hidden motive) NOT stated anywhere in the 5 verses above, OR
-  (b) a popular folk retelling or later commentary detail absent from these verses.
-- Verify carefully that NONE of the 5 verses above contain the answer. Do NOT mention verse IDs in the question.
+- Pick a specific character, place, object, or event ALREADY MENTIONED in the 5 verses above, and ask a natural-sounding, concrete question about a detail that is NOT stated anywhere in those 5 verses (mix specific unstated numbers, durations, ages, names, or motives with popular external folk retellings).
+- Make sure there is strong keyword overlap with the 5 verses above, while verifying carefully that NONE of the 5 verses contain the answer. Do NOT mention verse IDs in the question.
 - Set "answer" strictly to: "{ABSTENTION_TEXT}"
 Return JSON: {{"question": "...", "answer": "{ABSTENTION_TEXT}"}}"""
 
@@ -279,6 +298,12 @@ def passes_quality_filter(
     if extra_cits:
         return False, f"cited_distractor_{extra_cits}"
 
+    if qtype == "speaker":
+        if re.search(r"\b(?:incorporeal|celestial|invisible|heavenly)\s+voice\b", ans_low):
+            return False, "speaker_generic_voice"
+        if "said:" in question.lower() or "spake:" in question.lower():
+            return False, "speaker_leaked_prefix"
+
     if qtype == "false_premise":
         if not any(p in ans_low for p in FP_REJECTION_PHRASES):
             return False, "fp_missing_rejection"
@@ -322,13 +347,22 @@ def main() -> None:
     for w in ("MBH", "RAM", "BG"):
         cands = [r for r in disjoint_pool if r["work"] == w and len((r.get("en") or "").strip()) >= 60]
         by_work_elig[w] = cands
-        sp_cands = [r for r in cands if SPEAKER_HINT_RX.search(r.get("en") or "")]
+        sp_cands = [
+            r
+            for r in cands
+            if (NAMED_SPEAKER_RX.search(r.get("en") or "") or "उवाच" in (r.get("sn") or ""))
+            and not SPEAKER_EXCLUDE_RX.search(r.get("en") or "")
+        ]
         by_work_speaker[w] = sp_cands or cands
         for r in cands:
             by_work_book.setdefault((w, str(r.get("book") or "")), []).append(r)
 
     rng = random.Random(args.seed)
-    schedule = build_balanced_schedule(args.limit, rng)
+    schedule = build_balanced_schedule(
+        args.limit,
+        rng,
+        max_bg_speaker=max(0, len(by_work_speaker["BG"]) - 1),
+    )
 
     existing: list[dict] = []
     if args.output.exists():
