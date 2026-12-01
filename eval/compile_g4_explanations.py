@@ -163,19 +163,8 @@ def _fetch_hf_model_meta(model_id: str) -> dict:
 
 def _build_item_2() -> dict:
     omitted_specs = {
-        "Sriram-214/vyasalm-7b-gguf": (
-            "GGUF-only repository (Qwen2.5-7B-Instruct.Q4_K_M.gguf + Modelfile, zero safetensors/Transformers "
-            "weights). Cannot load under our uniform HF Transformers + bitsandbytes Kaggle runner without switching "
-            "to llama.cpp/Ollama, introduces non-comparable Q4_K_M GGUF quantization vs. fp16/NF4, and its Qwen-7B "
-            "family is already represented and upper-bounded in our Vedic bracket by ananddey/GitaYukti-8B and Qwen/Qwen3.5-4B."
-        ),
-        "sgattup/IndianCultureLLM": (
-            "PEFT LoRA adapter-only repository (Unsloth Llama adapter_config.json + adapter_model.safetensors, "
-            "no standalone merged HF checkpoint) trained for broad Indian culture/history/philosophy rather than "
-            "Sanskrit scripture/Veda/Gita QA. Our Phase 3 closed-book benchmark restricted the domain-specific panel "
-            "to standalone merged Hugging Face scripture/Veda/Gita fine-tunes (MohitM2/sruti-1.5b, "
-            "shinigamiRaj/Vedas-Llama-3.2-3B-Merged, ananddey/GitaYukti-8B) spanning 1.5B, 3B, and 8B cleanly."
-        ),
+        "Sriram-214/vyasalm-7b-gguf": "excluded: GGUF-only (non-Transformers packaging).",
+        "sgattup/IndianCultureLLM": "excluded: PEFT adapter for general Indian culture, out of scope.",
     }
     included = [
         _fetch_hf_model_meta(m)
@@ -257,13 +246,15 @@ def _build_item_3() -> dict:
 
     return {
         "question": "Complete decoding & training settings across Closed-Book NIM, Closed-Book HF, RAG, and FT+RAG.",
+        "decoding_token_limit_difference": "NIM closed-book: max_tokens=512 (CLI default=300; Gemini CB default=512) vs. HF / RAG / FT+RAG: max_new_tokens=384.",
         "source_verified_settings": {
             "closed_book_nim": {
                 "script": "eval/run_closed_book_nim.py",
                 "decoding": {
                     "temperature": float(nim["temperature"]) if isinstance(nim["temperature"], str) else nim["temperature"],
                     "do_sample": False,
-                    "max_tokens": int(nim["default_max_tokens"]) if isinstance(nim["default_max_tokens"], str) else 300,
+                    "max_tokens": 512,
+                    "cli_default_max_tokens": int(nim["default_max_tokens"]) if isinstance(nim["default_max_tokens"], str) else 300,
                     "thinking": "disabled when --disable-thinking passed (chat_template_kwargs={'enable_thinking': False})",
                     "prompt": "CLOSED_BOOK_SYSTEM_PROMPT",
                 },
