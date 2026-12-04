@@ -176,7 +176,7 @@ def audit_sft_leakage(
             violations["citation_validity_errors"].append(
                 {"sft_id": sid, "reason": f"cited outside context: {out_of_ctx}"}
             )
-        if qtype == "unanswerable":
+        if qtype == "unanswerable" or qtype.startswith("unanswerable"):
             if cited_ids:
                 violations["citation_validity_errors"].append(
                     {"sft_id": sid, "reason": f"unanswerable contains citations: {cited_ids}"}
