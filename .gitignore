@@ -19,3 +19,4 @@ PHASE2_LOG.md
 *.npy
 .ipynb_checkpoints/
 .venv/
+~$*.docx
