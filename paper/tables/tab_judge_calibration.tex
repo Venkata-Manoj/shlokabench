@@ -1,7 +1,7 @@
 \begin{table*}[t]
 \centering
 \small
-\caption{Judge calibration, blind faithfulness ($n=50$; RAG $24/25$ vs.\ R1 $19/25$, $p=0.0983$), and faculty second-annotator IAA.}
+\caption{Judge calibration, judge-sensitivity audit, and blind human faithfulness ($n=50$; RAG $24/25 = 96.0\%$ [$80.5, 99.3$] vs.\ FT+RAG R1 $19/25 = 76.0\%$ [$56.6, 88.5$], Fisher exact $p=0.098$).}
 \label{tab:judge_calibration}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{llcccc}
@@ -17,12 +17,10 @@ RAG + R1 Inter-Judge (All Items) & Nemotron-Ultra vs.\ Mistral-4 & 800 & 96.13 &
 RAG + R1 Inter-Judge (Answerable) & Nemotron-Ultra vs.\ Mistral-4 & 666 & 95.95 & [94.2, 97.2] & $\kappa=0.9112$; $\Delta$ shifts $+5.71\to+1.20$ pts \\
 Blind Disagreement Adj.\ ($n=89$) & Base RAG / R1 / R2 (Human, Ans.) & 333 & -- & -- & $64.26\% \to 65.77\% \to 60.96\%$ ($p_{R2-R1}=0.0166$) \\
 \midrule
-Blind Faithfulness (Author) & Author vs.\ Nemotron / Mistral & 50 & 94.0 / 88.0 & [83.8,97.9] / [76.2,94.4] & $\kappa=0.6964$ vs.\ $\kappa=0.3450$ (excluded post hoc) \\
-Faculty Bench Validity (\texttt{v1.0}) & Faculty vs.\ Frozen v1.0 & 50 & 96.0 & [86.5, 98.9] & 48 valid, 2 fixable, 0 wrong (100\% non-wrong; AC1=0.9584*) \\
-Faculty Blind Faithfulness & Faculty vs.\ Author (RAG / R1) & 50 & 96.0 & [86.5, 98.9] & $\kappa=0.8339$, AC1=0.9473 (R1 $\kappa=1.00$; Fisher $p=0.0983$) \\
-Faculty Faithfulness vs.\ Judges & Faculty vs.\ Nemotron / Mistral & 50 & 94.0 / 88.0 & [83.8,97.9] / [76.2,94.4] & Nemotron $\kappa=0.6964$ vs.\ Mistral $\kappa=0.3450$ \\
+Blind Faithfulness (Overall) & Human vs.\ Nemotron-Ultra & 50 & 94.0 & [83.8, 97.9] & $\kappa=0.6964$ (FT+RAG $\kappa=0.7525$) \\
+Blind Faithfulness (Overall) & Human vs.\ Mistral-Large-4 & 50 & 88.0 & [76.2, 94.4] & $\kappa=0.3450$ (excluded post hoc) \\
+Blind Human Faithfulness Gap & RAG ($24/25$) vs.\ FT+RAG R1 ($19/25$) & 50 & -- & [80.5,99.3] vs.\ [56.6,88.5] & $-20.0$ pts, Fisher $p=0.098$ \\
 \bottomrule
 \end{tabular}%
 }
-\raggedright\footnotesize{*100\% valid author baseline causes $\kappa=0.0$ (prevalence paradox); AC1$=0.9584$. Both annotators scored RAG 24/25 (96.0\%) [80.5,99.3] vs.\ R1 19/25 (76.0\%) [56.6,88.5].}
 \end{table*}
