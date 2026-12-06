@@ -777,13 +777,13 @@ def build_figures(data: dict, fig_dir: Path) -> list[Path]:
             h = bar.get_height()
             ax.text(bar.get_x() + bar.get_width() / 2, h + 1.4, f"{h:.1f}", ha="center", va="bottom", fontsize=10.5, fontweight="bold")
     ax.set_ylabel("Percentage (%)", labelpad=8)
-    ax.set_title("Adjudicated Grounded Performance (Gemma-4-E4B, test.jsonl)", pad=10)
+    ax.set_title("Adjudicated Grounded Performance (Gemma-4-E4B, test.jsonl)", pad=28)
     ax.set_xticks(x2)
     ax.set_xticklabels(regimes, fontsize=11.5)
     ax.tick_params(axis="x", pad=5)
-    ax.set_ylim(40, 114)
+    ax.set_ylim(0, 112)
     ax.grid(axis="y", linestyle="--", alpha=0.35)
-    ax.legend(frameon=False, loc="upper right", ncol=1, fontsize=10.5)
+    ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=3, fontsize=9.8, columnspacing=1.2)
     fig.tight_layout()
     for ext in ("pdf", "png"):
         p = fig_dir / f"fig2_ablation_tradeoff.{ext}"
